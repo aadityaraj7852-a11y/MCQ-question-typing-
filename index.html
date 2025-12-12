@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>परफेक्ट क्विज़ मेकर 2025 – फाइनल वर्जन (JSON Export)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root{--blue:#2563eb;--white:#ffffff;}
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{font-family:'Hind Siliguri',sans-serif;background:var(--white);color:#000;line-height:1.6;font-size:16px;padding:10px;}
+        .app{max-width:800px;margin:20px auto;background:var(--white);border-radius:0;overflow:hidden;border:1px solid var(--blue);}
+        .header{background:var(--blue);color:var(--white);padding:20px;text-align:center;font-size:1.4rem;font-weight:700;position:sticky;top:0;z-index:100;}
+        .nav{display:flex;background:var(--white);border-bottom:1px solid var(--blue);position:sticky;top:80px;z-index:99;}
+        .nav-btn{flex:1;padding:12px;text-align:center;font-weight:600;color:#000;cursor:pointer;font-size:0.95rem;border-right:1px solid var(--blue);}
+        .nav-btn:last-child{border-right:none;}
+        .nav-btn.active{color:var(--blue);background:var(--white);}
+        .content{padding:18px;}
+        label{display:block;font-weight:600;margin-bottom:6px;color:var(--blue);font-size:1rem;}
+        input,textarea,select{width:100%;padding:10px;border:1px solid var(--blue);border-radius:6px;font-size:1rem;transition:0.3s;margin-bottom:12px;background:var(--white);color:#000;}
+        textarea{min-height:80px;resize:vertical;font-size:1rem;}
+        .btn{padding:10px 16px;border:none;border-radius:6px;font-weight:600;cursor:pointer;font-size:1rem;transition:0.2s;margin:2px;}
+        .btn-blue{background:var(--blue);color:var(--white);}
+        .btn-green{background:#10b981;color:var(--white);}
+        .btn-red{background:#ef4444;color:#fff;}
+        .btn-small{padding:8px 12px;font-size:0.9rem;}
+        .flex-end{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;}
+        .match-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0;}
+        .answer-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+        select{font-size:1rem;padding:12px !important;height:44px;}
+        .count{text-align:center;padding:12px;background:var(--blue);color:var(--white);border-radius:6px;font-weight:600;margin-bottom:18px;font-size:1rem;}
+        .hidden{display:none;}
+        .qitem{background:var(--white);border:1px solid var(--blue);border-radius:6px;padding:14px;margin-bottom:12px;position:relative;transition:0.2s;}
+        .qitem:hover{border-color:var(--blue);}
+        .footer-box{background:var(--blue);color:var(--white);padding:9px 12px;border-radius:6px;margin:18px 0;font-size:0.92rem;text-align:center;}
+        .editable-label{font-weight:700;color:var(--blue);cursor:text;background:transparent;border:1px solid var(--blue);padding:8px;font-size:1rem;text-align:center;border-radius:6px;}
+        .tf-stmt{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+        .tf-stmt strong{min-width:20px;}
+        .tf-stmt input{flex:1;margin:0;}
+        .not-option{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+        .not-option input[type="radio"]{margin:0;width:auto;}
+        .not-option input[type="text"]{flex:1;margin:0;padding:10px;border:1px solid var(--blue);border-radius:6px;}
+        .not-option button{margin-left:8px;background:var(--blue);color:var(--white);border:none;padding:6px 10px;border-radius:6px;cursor:pointer;}
+        .edit-section{display:none;background:#f8fbff;padding:12px;border:1px solid #dbeafe;margin-top:10px;border-radius:6px;}
+        .edit-section.active{display:block;}
+        .preview-box{position:relative;}
+        .preview-icons{position:absolute;top:8px;right:8px;display:flex;gap:8px;z-index:5;}
+        .preview-icons button{background:transparent;border:1px solid rgba(37,99,235,0.12);padding:6px;border-radius:6px;cursor:pointer;color:var(--blue);font-weight:700}
+        .preview-icons button:hover{background:rgba(37,99,235,0.06)}
+        .option-line{padding:8px;border-radius:6px;border:1px dashed #e6f0ff;margin-bottom:8px;background:#fbfdff}
+        pre#code-output{margin-top:18px;background:#0b1220;color:#e6eefc;padding:16px;border-radius:8px;overflow:auto;max-height:50vh;}
+        .top-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+        @media (max-width:680px){
+            .match-grid{grid-template-columns:1fr;}
+            .top-row{flex-direction:column;align-items:stretch;}
+        }
+    </style>
+</head>
+<body>
+<div class="app">
+    <div class="header">परफेक्ट क्विज़ मेकर 2025 – फाइनल वर्जन</div>
+    
+    <div class="nav">
+        <div class="nav-btn active" data-tab="create">बनाएं</div>
+        <div class="nav-btn" data-tab="preview">पूर्वावलोकन</div>
+        <div class="nav-btn" data-tab="export">एक्सपोर्ट</div>
+    </div>
+
+    <div class="content">
+        <div id="create" class="tab-content">
+            <div class="count">कुल प्रश्न: <span id="total">0</span></div>
+
+            <label>प्रश्न का प्रकार</label>
+            <select id="qtype">
+                <option value="">-- चुनें --</option>
+                <option value="mcq">सामान्य MCQ</option>
+                <option value="match">मिलान वाला</option>
+                <option value="ar">कथन-कारण</option>
+                <option value="tf">सही-गलत (True/False प्रकार)</option>
+                <option value="not">कौन सा नहीं</option>
+            </select>
+
+            <!-- Module, PM, NM -->
+            <div class="top-row" style="margin-bottom:12px;">
+                <div style="flex:1">
+                    <label>Module (टाइप करें)</label>
+                    <input type="text" id="module" placeholder="जैसे: GK, Hindi, Math..." value="">
+                </div>
+                <div style="width:120px;">
+                    <label>PM</label>
+                    <input type="text" id="pm" placeholder="2" value="2">
+                </div>
+                <div style="width:120px;">
+                    <label>NM</label>
+                    <input type="text" id="nm" placeholder="0.33" value="0.33">
+                </div>
+            </div>
+
+            <!-- MCQ -->
+            <div id="mcq" class="hidden">
+                <textarea placeholder="प्रश्न" id="mcq-q"></textarea>
+                <input placeholder="A)" id="mcq-a">
+                <input placeholder="B)" id="mcq-b">
+                <input placeholder="C)" id="mcq-c">
+                <input placeholder="D)" id="mcq-d">
+                <select id="mcq-ans"><option>A</option><option>B</option><option>C</option><option>D</option></select>
+            </div>
+
+            <!-- मिलान वाला -->
+            <div id="match" class="hidden">
+                <textarea placeholder="प्रश्न/निर्देश (वैकल्पिक)" id="match-ins"></textarea>
+                
+                <div class="match-grid">
+                    <div>
+                        <label><input type="text" class="editable-label" id="match-left-title" value="सूची-I" style="width:100%;"></label>
+                        <div style="border:1px solid var(--blue);padding:12px;border-radius:6px;">
+                            <ol type="1">
+                                <li><input id="l1"></li>
+                                <li><input id="l2"></li>
+                                <li><input id="l3"></li>
+                                <li><input id="l4"></li>
+                            </ol>
+                        </div>
+                    </div>
+                    <div>
+                        <label><input type="text" class="editable-label" id="match-right-title" value="सूची-II" style="width:100%;"></label>
+                        <div style="border:1px solid var(--blue);padding:12px;border-radius:6px;">
+                            <ol type="A">
+                                <li><input id="rA"></li>
+                                <li><input id="rB"></li>
+                                <li><input id="rC"></li>
+                                <li><input id="rD"></li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="border:1px solid var(--blue);padding:12px;margin-top:12px;border-radius:6px;">
+                    <strong>विकल्प</strong><br><br>
+                    <div class="answer-grid"><strong>A)</strong>
+                        <select class="opt"><option>A</option><option>B</option><option>C</option><option>D</option></select>
+                        <select class="opt"><option>A</option><option>B</option><option>C</option><option>D</option></select>
+                        <select class="opt"><option>A</option><option>B</option><option>C</option><option>D</option></select>
+                        <select class="opt"><option>A</option><option>B</option><option>C</option><option>D</option></select>
+                    </div>
+                    <div class="answer-grid"><strong>B)</strong>
+                        <select class="opt"><option>A</option><option>B</option><option>C</option><option>D</option></select>
+                        <select class="opt"><option>A</option><option>B</option><option>C</option><option>D</option></select>
+                        <select class="opt"><option>A</option><option>B</option><option>C</option><option>D</option></select>
+                        <select class="opt"><option>A</option><option>B</option><option>C</option><option>D</option></select>
+                    </div>
+                    <div class="answer-grid"><strong>C)</strong>
+                        <select class="opt"><option>A</option><option>B</option><option>C</option><option>D</option></select>
+                        <select class="opt"><option>A</option><option>B</option><option>C</option><option>D</option></select>
+                        <select class="opt"><option>A</option><option>B</option><option>C</option><option>D</option></select>
+                        <select class="opt"><option>A</option><option>B</option><option>C</option><option>D</option></select>
+                    </div>
+                    <div class="answer-grid"><strong>D)</strong>
+                        <select class="opt"><option>A</option><option>B</option><option>C</option><option>D</option></select>
+                        <select class="opt"><option>A</option><option>B</option><option>C</option><option>D</option></select>
+                        <select class="opt"><option>A</option><option>B</option><option>C</option><option>D</option></select>
+                        <select class="opt"><option>A</option><option>B</option><option>C</option><option>D</option></select>
+                    </div>
+                    <select id="match-correct"><option>A</option><option>B</option><option>C</option><option>D</option></select> सही विकल्प
+                </div>
+            </div>
+
+            <!-- कथन-कारण -->
+            <div id="ar" class="hidden">
+                <textarea placeholder="प्रश्न (जैसे: निम्न कथन (A) और कारण (R) को पढ़कर सही विकल्प चुनिए)" id="ar-q"></textarea>
+                <textarea placeholder="कथन (Assertion)" id="ar-a"></textarea>
+                <textarea placeholder="कारण (Reason)" id="ar-r"></textarea>
+                <div style="border:1px solid var(--blue);padding:12px;margin-top:12px;border-radius:6px;">
+                    <strong>विकल्प:</strong><br><br>
+                    <ol type="A">
+                        <li>कथन और कारण दोनों सही हैं और कारण कथन की सही व्याख्या करता है</li>
+                        <li>कथन और कारण दोनों सही हैं लेकिन कारण कथन की सही व्याख्या नहीं करता</li>
+                        <li>कथन सही है लेकिन कारण गलत है</li>
+                        <li>कथन गलत है लेकिन कारण सही है</li>
+                    </ol>
+                    <select id="ar-ans"><option>A</option><option>B</option><option>C</option><option>D</option></select> सही उत्तर
+                </div>
+            </div>
+
+            <!-- सही-गलत (सरल विकल्प शब्दों में) -->
+            <div id="tf" class="hidden">
+                <textarea placeholder="निर्देश/प्रश्न (वैकल्पिक)" id="tf-ins"></textarea>
+                <div style="border:1px solid var(--blue);padding:12px;border-radius:6px;">
+                    <div class="tf-stmt"><strong>1.</strong> <input id="tf-s1" placeholder="कथन 1"></div>
+                    <div class="tf-stmt"><strong>2.</strong> <input id="tf-s2" placeholder="कथन 2"></div>
+                    <div class="tf-stmt"><strong>3.</strong> <input id="tf-s3" placeholder="कथन 3"></div>
+                    <div class="tf-stmt"><strong>4.</strong> <input id="tf-s4" placeholder="कथन 4"></div>
+                </div>
+
+                <div style="border:1px solid var(--blue);padding:12px;margin-top:12px;border-radius:6px;">
+                    <strong>विकल्प (लेबल)</strong><br><br>
+                    <select id="tf-ans">
+                        <option value="केवल 1">केवल 1</option>
+                        <option value="केवल 2">केवल 2</option>
+                        <option value="केवल 3">केवल 3</option>
+                        <option value="केवल 4">केवल 4</option>
+                        <option value="केवल 1 और 3">केवल 1 और 3</option>
+                        <option value="कोई नहीं">कोई नहीं</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- कौन सा नहीं -->
+            <div id="not" class="hidden">
+                <textarea placeholder="प्रश्न (जैसे: निम्न में से कौन सा सही नहीं है?)" id="not-q"></textarea>
+                <div id="not-rows" style="border:1px solid var(--blue);padding:12px;border-radius:6px;"></div>
+                <button type="button" class="btn btn-blue btn-small" id="add-not">+ विकल्प</button>
+            </div>
+
+            <textarea placeholder="व्याख्या (वैकल्पिक)" id="exp" style="margin-top:18px;"></textarea>
+
+            <div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-blue" id="save">प्रश्न जोड़ें</button>
+                <button class="btn btn-green" id="clear">साफ करें</button>
+                <button class="btn btn-red" id="clear-all">Clear All Questions</button>
+            </div>
+
+            <div id="list" style="margin-top:18px;"></div>
+        </div>
+
+        <div id="preview" class="tab-content hidden">
+            <div class="count">कुल प्रश्न: <span id="total-preview">0</span></div>
+            <div id="prev-content"></div>
+        </div>
+
+        <div id="export" class="tab-content hidden">
+            <div class="count">कुल प्रश्न: <span id="total-export">0</span></div>
+            <div id="export-content"></div>
+            <div style="display:flex;gap:8px;margin-top:12px;">
+                <button class="btn btn-blue" id="copy-html">HTML कॉपी करें</button>
+                <button class="btn btn-blue" id="export-json">Export JSON</button>
+                <button class="btn btn-small" id="download-json">Download JSON</button>
+            </div>
+            <pre id="code-output" style="display:none;"></pre>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Core data
+    let questions = [], qid = 0;
+
+    const defaults = {
+        mcq: 'निम्नलिखित में से सही उत्तर चुनें।',
+        match: 'निम्नलिखित सूचियों का सही मिलान चुनिए।',
+        ar: 'निम्न कथन (A) और कारण (R) को पढ़कर सही विकल्प चुनिए।',
+        tf: 'निम्न कथनों के सही संयोजन का चयन कीजिए।',
+        not: 'निम्न में से कौन सा सही नहीं है?'
+    };
+
+    // Navigation
+    document.querySelectorAll('.nav-btn').forEach(btn => btn.onclick = () => {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.tab-content').forEach(t => t.classList.add('hidden'));
+        document.getElementById(btn.dataset.tab).classList.remove('hidden');
+        if (btn.dataset.tab === 'preview') {
+            renderPreview();
+            updateTotal('total-preview');
+        }
+        if (btn.dataset.tab === 'export') {
+            generateHTMLContent();
+            updateTotal('total-export');
+        }
+        if (btn.dataset.tab === 'create') {
+            updateTotal('total');
+        }
+    });
+
+    function updateTotal(id) {
+        document.getElementById(id).textContent = questions.length;
+    }
+
+    // QType toggle
+    document.getElementById('qtype').onchange = function() {
+        document.querySelectorAll('#mcq,#match,#ar,#tf,#not').forEach(el => el.classList.add('hidden'));
+        if (this.value) document.getElementById(this.value).classList.remove('hidden');
+    };
+
+    // Add not option
+    document.getElementById('add-not').onclick = () => {
+        const div = document.createElement('div');
+        div.style.border = '1px solid var(--blue)';
+        div.style.padding = '8px';
+        div.style.marginBottom = '8px';
+        div.innerHTML = `
+            <div class="not-option">
+                <input type="radio" name="not-correct">
+                <input placeholder="विकल्प" type="text">
+                <button type="button" onclick="this.parentElement.parentElement.remove()">×</button>
+            </div>`;
+        document.getElementById('not-rows').appendChild(div);
+    };
+
+    // Save question
+    document.getElementById('save').onclick = () => {
+        const type = document.getElementById('qtype').value;
+        if (!type) return alert('प्रकार चुनें');
+
+        // Read module and marks
+        const moduleVal = document.getElementById('module').value.trim();
+        const pmVal = document.getElementById('pm').value.trim();
+        const nmVal = document.getElementById('nm').value.trim();
+
+        let q = {
+            id: ++qid,
+            type,
+            module: moduleVal || "",
+            pm: pmVal || "",
+            nm: nmVal || "",
+            exp: document.getElementById('exp').value.trim(),
+            footer: "" // footer kept empty by default as requested
+        };
+
+        if (type === 'mcq') {
+            q.question = document.getElementById('mcq-q').value.trim() || defaults.mcq;
+            q.opts = {
+                A: document.getElementById('mcq-a').value.trim(),
+                B: document.getElementById('mcq-b').value.trim(),
+                C: document.getElementById('mcq-c').value.trim(),
+                D: document.getElementById('mcq-d').value.trim()
+            };
+            q.ans = document.getElementById('mcq-ans').value;
+            if (Object.values(q.opts).some(x=>!x)) return alert('सभी विकल्प भरें');
+        }
+
+        if (type === 'match') {
+            q.ins = document.getElementById('match-ins').value.trim() || defaults.match;
+            q.question = q.ins;
+            q.leftTitle = document.getElementById('match-left-title').value.trim() || "सूची-I";
+            q.rightTitle = document.getElementById('match-right-title').value.trim() || "सूची-II";
+            q.left = [1,2,3,4].map(i => document.getElementById('l'+i).value.trim());
+            q.right = ['A','B','C','D'].map(c => document.getElementById('r'+c).value.trim());
+            q.options = Array.from(document.querySelectorAll('#match .answer-grid')).map(row =>
+                Array.from(row.querySelectorAll('select')).map(s => s.value).join(',')
+            );
+            q.correct = document.getElementById('match-correct').value;
+            if (q.left.some(x=>!x) || q.right.some(x=>!x)) return alert('सभी भरें');
+        }
+
+        if (type === 'ar') {
+            q.question = document.getElementById('ar-q').value.trim() || defaults.ar;
+            q.a = document.getElementById('ar-a').value.trim();
+            q.r = document.getElementById('ar-r').value.trim();
+            q.ans = document.getElementById('ar-ans').value;
+            if (!q.a || !q.r) return alert('कथन और कारण भरें');
+        }
+
+        if (type === 'tf') {
+            q.ins = document.getElementById('tf-ins').value.trim() || defaults.tf;
+            q.question = q.ins;
+            q.stmts = [1,2,3,4].map(i => document.getElementById('tf-s'+i).value.trim());
+            q.correct = document.getElementById('tf-ans').value; // label text
+            if (q.stmts.some(x=>!x)) return alert('सभी 4 कथन भरें');
+        }
+
+        if (type === 'not') {
+            q.question = document.getElementById('not-q').value.trim() || defaults.not;
+            const rows = Array.from(document.querySelectorAll('#not-rows > div'));
+            if (rows.length < 3) return alert('कम से कम 3 विकल्प जोड़ें');
+
+            const texts = rows.map(r => r.querySelector('input[type=text]'));
+            const radios = rows.map(r => r.querySelector('input[type=radio]'));
+
+            const values = texts.map(t => t.value.trim());
+            if (values.some(v => !v)) return alert('सभी विकल्प भरें');
+
+            const correctIndex = radios.findIndex(r => r.checked);
+            if (correctIndex === -1) return alert('कृपया सही उत्तर चुनें');
+
+            q.opts = values;
+            q.correct = correctIndex;
+        }
+
+        // per-question history for undo/redo
+        q._history = { undo: [], redo: [] };
+
+        questions.push(q);
+        saveToLocal();
+        updateTotal('total');
+        addToList(q, 'create');
+        clearForm();
+        alert('प्रश्न जोड़ा गया!');
+    };
+
+    // Add to list (create / preview / export)
+    function addToList(q, tab) {
+        const listId = tab === 'create' ? 'list' : tab === 'preview' ? 'prev-content' : 'export-content';
+        const div = document.createElement('div');
+        div.className = 'qitem';
+        div.innerHTML = `<strong>#${q.id} ${q.type === 'tf' ? 'सही-गलत' : q.type === 'ar' ? 'कथन-कारण' : q.type}</strong><br>
+            <small>${(q.question || q.a || q.leftTitle || '').substring(0,70)}...</small>
+            <button onclick="editQ(${q.id}, '${tab}')">✎</button>
+            <button onclick="delQ(${q.id}, '${tab}')">×</button>
+            <div id="edit-${q.id}" class="edit-section">
+                <textarea placeholder="प्रश्न संपादित करें" id="edit-q-${q.id}">${q.question || ''}</textarea>
+                <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px;">
+                    <button class="btn btn-blue btn-small" onclick="saveEdit(${q.id})">सेव करें</button>
+                    <button class="btn btn-green btn-small" onclick="cancelEdit(${q.id})">रद्द</button>
+                </div>
+            </div>`;
+        document.getElementById(listId).appendChild(div);
+    }
+
+    window.editQ = (id, tab) => {
+        document.getElementById(`edit-${id}`).classList.add('active');
+    };
+
+    window.saveEdit = (id) => {
+        const q = questions.find(x => x.id === id);
+        if (q) {
+            // push previous to undo stack
+            q._history = q._history || {undo:[],redo:[]};
+            q._history.undo.push(cloneForHistory(q));
+            q._history.redo = []; // clear redo
+            q.question = document.getElementById(`edit-q-${id}`).value.trim() || defaults[q.type];
+            saveToLocal();
+        }
+        cancelEdit(id);
+        renderAllTabs();
+    };
+
+    window.cancelEdit = (id) => {
+        document.getElementById(`edit-${id}`).classList.remove('active');
+    };
+
+    window.delQ = (id, tab) => {
+        if(confirm('हटाना चाहते हैं?')) {
+            questions = questions.filter(x => x.id !== id);
+            saveToLocal();
+            renderAllTabs();
+        }
+    };
+
+    function renderAllTabs() {
+        document.getElementById('list').innerHTML = '';
+        document.getElementById('prev-content').innerHTML = '';
+        document.getElementById('export-content').innerHTML = '';
+        questions.forEach(q => {
+            addToList(q, 'create');
+            addToList(q, 'preview');
+            addToList(q, 'export');
+        });
+        updateTotal('total');
+        updateTotal('total-preview');
+        updateTotal('total-export');
+        renderPreviewContent();
+        generateHTMLContent();
+    }
+
+    // clone for history (exclude history itself)
+    function cloneForHistory(q){
+        const copy = JSON.parse(JSON.stringify(q));
+        delete copy._history;
+        return copy;
+    }
+
+    function renderPreviewContent() {
+        let html = '';
+        questions.forEach((q, i) => {
+            html += `<div class="preview-box" style="background:var(--white);padding:22px;margin:18px 0;border:1px solid var(--blue);border-radius:6px;font-size:15px;position:relative;">
+                <div class="preview-icons">
+                    <button title="Edit" onclick="editPreview(${q.id})">✎</button>
+                    <button title="Undo" onclick="undoPreview(${q.id})">↶</button>
+                    <button title="Redo" onclick="redoPreview(${q.id})">↷</button>
+                    <button title="Delete" onclick="delQ(${q.id}, 'preview')">✖</button>
+                </div>
+                <div style="font-weight:700;color:var(--blue);">प्रश्न ${i+1} — <span style="font-weight:600;color:#000">${escapeHtml(q.module||'')}</span></div>
+                <br/>`;
+
+            if (q.type === 'mcq') {
+                html += `<p id="ptext-${q.id}">${escapeHtml(q.question)}</p><ol type="A">`;
+                html += `<li class="option-line" id="popt-${q.id}-A">${escapeHtml(q.opts.A)}</li>`;
+                html += `<li class="option-line" id="popt-${q.id}-B">${escapeHtml(q.opts.B)}</li>`;
+                html += `<li class="option-line" id="popt-${q.id}-C">${escapeHtml(q.opts.C)}</li>`;
+                html += `<li class="option-line" id="popt-${q.id}-D">${escapeHtml(q.opts.D)}</li>`;
+                html += `</ol>`;
+            }
+            if (q.type === 'match') {
+                html += `<p id="ptext-${q.id}">${escapeHtml(q.question)}</p>
+                         <table style="width:100%;border-collapse:collapse;margin:12px 0;border:1px solid #ccc;border-radius:6px;overflow:hidden;">
+                         <tr><th style="border:1px solid #ccc;padding:10px;background:#eff6ff;">${escapeHtml(q.leftTitle)}</th>
+                             <th style="border:1px solid #ccc;padding:10px;background:#eff6ff;">${escapeHtml(q.rightTitle)}</th></tr>
+                         <tr><td style="border:1px solid #ccc;padding:10px;"><ol type="1">${q.left.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ol></td>
+                             <td style="border:1px solid #ccc;padding:10px;"><ol type="A">${q.right.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ol></td></tr>
+                         </table><br>`;
+                ['A','B','C','D'].forEach((opt,j) => {
+                    const vals = q.options[j].split(',');
+                    const code = vals.map((c,k) => `${k+1}-${c}`).join('  ');
+                    html += `<div style="margin:6px 0;padding:8px;border:1px solid var(--blue);border-radius:6px;background:#fbfdff;">
+                             <strong>${opt})</strong> ${escapeHtml(code)} ${opt===q.correct ? '<span style="color:#10b981;font-weight:600;"> (सही)</span>' : ''}</div>`;
+                });
+            }
+            if (q.type === 'ar') {
+                if (q.question) html += `<p id="ptext-${q.id}"><strong>प्रश्न:</strong> ${escapeHtml(q.question)}</p>`;
+                html += `<p id="ptext-a-${q.id}"><strong>कथन (Assertion):</strong> ${escapeHtml(q.a)}</p>
+                         <p id="ptext-r-${q.id}"><strong>कारण (Reason):</strong> ${escapeHtml(q.r)}</p>
+                         <ol type="A" style="margin:10px 0;">
+                             <li>कथन और कारण दोनों सही हैं और कारण कथन की सही व्याख्या करता है</li>
+                             <li>कथन और कारण दोनों सही हैं लेकिन कारण कथन की सही व्याख्या नहीं करता</li>
+                             <li>कथन सही है लेकिन कारण गलत है</li>
+                             <li>कथन गलत है लेकिन कारण सही है</li>
+                         </ol>`;
+            }
+            if (q.type === 'tf') {
+                html += `<p id="ptext-${q.id}">${escapeHtml(q.question)}</p><ol style="margin:10px 0;">`;
+                q.stmts.forEach((s, idx) => html += `<li id="pstm-${q.id}-${idx+1}">${escapeHtml(s)}</li>`);
+                html += `</ol><br>`;
+                html += `<div style="margin:6px 0;padding:8px;border:1px solid var(--blue);border-radius:6px;background:#fbfdff;">
+                         <strong>विकल्प:</strong> ${escapeHtml(q.correct)}</div>`;
+            }
+            if (q.type === 'not') {
+                html += `<p id="ptext-${q.id}">${escapeHtml(q.question)}</p><ol type="A">`;
+                q.opts.forEach((opt, idx) => html += `<li id="pnot-${q.id}-${idx}">${escapeHtml(opt)}</li>`);
+                html += `</ol>`;
+            }
+
+            if (q.pm || q.nm) html += `<div style="margin-top:8px;color:#374151;"><strong>PM:</strong> ${escapeHtml(q.pm)} <strong style="margin-left:12px;">NM:</strong> ${escapeHtml(q.nm)}</div>`;
+
+            if (q.exp) html += `<details style="margin-top:12px;"><summary style="cursor:pointer;color:var(--blue);font-weight:600;">व्याख्या</summary>
+                                <div style="margin-top:10px;background:var(--blue);color:var(--white);padding:12px;border-radius:6px;" id="pexp-${q.id}">${escapeHtml(q.exp).replace(/\n/g,'<br>')}</div></details>`;
+
+            // Inline edit form
+            html += `<div id="inline-edit-${q.id}" class="edit-section" style="display:none;">
+                        <label>प्रश्न</label>
+                        <textarea id="ie-q-${q.id}">${escapeTextarea(q.question||'')}</textarea>`;
+
+            if (q.type === 'mcq') {
+                html += `<label>विकल्प A</label><input type="text" id="ie-a-${q.id}" value="${escapeAttr(q.opts.A)}">
+                         <label>विकल्प B</label><input type="text" id="ie-b-${q.id}" value="${escapeAttr(q.opts.B)}">
+                         <label>विकल्प C</label><input type="text" id="ie-c-${q.id}" value="${escapeAttr(q.opts.C)}">
+                         <label>विकल्प D</label><input type="text" id="ie-d-${q.id}" value="${escapeAttr(q.opts.D)}">
+                         <label>सही उत्तर</label><select id="ie-ans-${q.id}"><option>A</option><option>B</option><option>C</option><option>D</option></select>`;
+            }
+            if (q.type === 'match') {
+                html += `<label>सूची-I</label><input type="text" id="ie-leftTitle-${q.id}" value="${escapeAttr(q.leftTitle||'सूची-I')}">
+                         <label>सूची-II</label><input type="text" id="ie-rightTitle-${q.id}" value="${escapeAttr(q.rightTitle||'सूची-II')}">
+                         <label>Left Items</label>
+                         <input type="text" id="ie-l1-${q.id}" value="${escapeAttr(q.left && q.left[0]||'')}">
+                         <input type="text" id="ie-l2-${q.id}" value="${escapeAttr(q.left && q.left[1]||'')}">
+                         <input type="text" id="ie-l3-${q.id}" value="${escapeAttr(q.left && q.left[2]||'')}">
+                         <input type="text" id="ie-l4-${q.id}" value="${escapeAttr(q.left && q.left[3]||'')}">
+                         <label>Right Items</label>
+                         <input type="text" id="ie-rA-${q.id}" value="${escapeAttr(q.right && q.right[0]||'')}">
+                         <input type="text" id="ie-rB-${q.id}" value="${escapeAttr(q.right && q.right[1]||'')}">
+                         <input type="text" id="ie-rC-${q.id}" value="${escapeAttr(q.right && q.right[2]||'')}">
+                         <input type="text" id="ie-rD-${q.id}" value="${escapeAttr(q.right && q.right[3]||'')}">
+                         <label>Options mapping (pipe '|' separated rows)</label>
+                         <input type="text" id="ie-options-${q.id}" value="${escapeAttr((q.options||[]).join('|'))}">`;
+            }
+            if (q.type === 'ar') {
+                html += `<label>Assertion</label><input type="text" id="ie-a-${q.id}" value="${escapeAttr(q.a||'')}">
+                         <label>Reason</label><input type="text" id="ie-r-${q.id}" value="${escapeAttr(q.r||'')}">
+                         <label>Answer</label><select id="ie-arans-${q.id}"><option>A</option><option>B</option><option>C</option><option>D</option></select>`;
+            }
+            if (q.type === 'tf') {
+                html += `<label>कथन 1</label><input type="text" id="ie-t1-${q.id}" value="${escapeAttr(q.stmts && q.stmts[0]||'')}">
+                         <label>कथन 2</label><input type="text" id="ie-t2-${q.id}" value="${escapeAttr(q.stmts && q.stmts[1]||'')}">
+                         <label>कथन 3</label><input type="text" id="ie-t3-${q.id}" value="${escapeAttr(q.stmts && q.stmts[2]||'')}">
+                         <label>कथन 4</label><input type="text" id="ie-t4-${q.id}" value="${escapeAttr(q.stmts && q.stmts[3]||'')}">
+                         <label>विकल्प (लेबल)</label>
+                         <select id="ie-tans-${q.id}">
+                            <option>केवल 1</option><option>केवल 2</option><option>केवल 3</option><option>केवल 4</option><option>केवल 1 और 3</option><option>कोई नहीं</option>
+                         </select>`;
+            }
+            if (q.type === 'not') {
+                html += `<label>विकल्प</label>`;
+                (q.opts||[]).forEach((opt, idx) => {
+                    html += `<input type="text" id="ie-not-${q.id}-${idx}" value="${escapeAttr(opt)}">`;
+                });
+                html += `<label>सही विकल्प (0=A,1=B..)</label><select id="ie-not-correct-${q.id}">`+
+                        ( (q.opts||[]).map((_,i)=>`<option value="${i}">${'ABCD'[i]||i}</option>`).join('') ) +
+                        `</select>`;
+            }
+
+            html += `<label>व्याख्या / Solution</label><textarea id="ie-exp-${q.id}">${escapeTextarea(q.exp||'')}</textarea>`;
+
+            html += `<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px;">
+                        <button onclick="cancelInlineEdit(${q.id})" class="btn btn-green">रद्द</button>
+                        <button onclick="saveInlineEdit(${q.id})" class="btn btn-blue">सेव करें</button>
+                     </div></div>`; // end inline edit
+
+            html += `</div>`; // end preview-box
+        });
+        document.getElementById('prev-content').innerHTML = html || '<p style="text-align:center;padding:60px;color:#000;">कोई प्रश्न नहीं जोड़ा गया</p>';
+
+        // set selects default values after DOM insert
+        questions.forEach(q => {
+            if (q.type === 'mcq') {
+                const sel = document.getElementById(`ie-ans-${q.id}`);
+                if(sel) sel.value = q.ans || 'A';
+            }
+            if (q.type === 'ar') {
+                const sel = document.getElementById(`ie-arans-${q.id}`);
+                if(sel) sel.value = q.ans || 'A';
+            }
+            if (q.type === 'tf') {
+                const sel = document.getElementById(`ie-tans-${q.id}`);
+                if(sel) sel.value = q.correct || 'केवल 1';
+            }
+            if (q.type === 'not') {
+                const sel = document.getElementById(`ie-not-correct-${q.id}`);
+                if(sel) sel.value = (q.correct!=null? q.correct: 0);
+            }
+        });
+    }
+
+    // Inline edit controls
+    function editPreview(id) {
+        const el = document.getElementById(`inline-edit-${id}`);
+        if (!el) return;
+        el.style.display = 'block';
+        el.scrollIntoView({behavior:'smooth', block:'center'});
+    }
+    function cancelInlineEdit(id) {
+        const el = document.getElementById(`inline-edit-${id}`);
+        if (!el) return;
+        el.style.display = 'none';
+    }
+    function saveInlineEdit(id) {
+        const q = questions.find(x => x.id === id);
+        if (!q) return;
+        // push current to undo
+        q._history = q._history || {undo:[], redo:[]};
+        q._history.undo.push(cloneForHistory(q));
+        q._history.redo = [];
+
+        // read values
+        if (q.type === 'mcq') {
+            q.question = document.getElementById(`ie-q-${id}`).value.trim();
+            q.opts.A = document.getElementById(`ie-a-${id}`).value.trim();
+            q.opts.B = document.getElementById(`ie-b-${id}`).value.trim();
+            q.opts.C = document.getElementById(`ie-c-${id}`).value.trim();
+            q.opts.D = document.getElementById(`ie-d-${id}`).value.trim();
+            q.ans = document.getElementById(`ie-ans-${id}`).value;
+        } else if (q.type === 'match') {
+            q.leftTitle = document.getElementById(`ie-leftTitle-${id}`).value.trim();
+            q.rightTitle = document.getElementById(`ie-rightTitle-${id}`).value.trim();
+            q.left = [
+                document.getElementById(`ie-l1-${id}`).value.trim(),
+                document.getElementById(`ie-l2-${id}`).value.trim(),
+                document.getElementById(`ie-l3-${id}`).value.trim(),
+                document.getElementById(`ie-l4-${id}`).value.trim()
+            ];
+            q.right = [
+                document.getElementById(`ie-rA-${id}`).value.trim(),
+                document.getElementById(`ie-rB-${id}`).value.trim(),
+                document.getElementById(`ie-rC-${id}`).value.trim(),
+                document.getElementById(`ie-rD-${id}`).value.trim()
+            ];
+            const optsRaw = document.getElementById(`ie-options-${id}`).value.trim();
+            q.options = optsRaw ? optsRaw.split('|').map(s=>s.trim()) : q.options;
+        } else if (q.type === 'ar') {
+            q.question = document.getElementById(`ie-q-${id}`).value.trim();
+            q.a = document.getElementById(`ie-a-${id}`).value.trim();
+            q.r = document.getElementById(`ie-r-${id}`).value.trim();
+            q.ans = document.getElementById(`ie-arans-${id}`).value;
+        } else if (q.type === 'tf') {
+            q.question = document.getElementById(`ie-q-${id}`).value.trim();
+            q.stmts = [
+                document.getElementById(`ie-t1-${id}`).value.trim(),
+                document.getElementById(`ie-t2-${id}`).value.trim(),
+                document.getElementById(`ie-t3-${id}`).value.trim(),
+                document.getElementById(`ie-t4-${id}`).value.trim()
+            ];
+            q.correct = document.getElementById(`ie-tans-${id}`).value;
+        } else if (q.type === 'not') {
+            q.question = document.getElementById(`ie-q-${id}`).value.trim();
+            const opts = [];
+            for (let i=0;i<4;i++){
+                const el = document.getElementById(`ie-not-${id}-${i}`);
+                if(el) opts.push(el.value.trim());
+            }
+            if(opts.length) q.opts = opts;
+            q.correct = parseInt(document.getElementById(`ie-not-correct-${id}`).value,10);
+        }
+        q.exp = document.getElementById(`ie-exp-${id}`).value.trim();
+
+        cancelInlineEdit(id);
+        renderPreviewContent();
+        renderAllTabs();
+        saveToLocal();
+    }
+
+    // Undo / Redo per-question
+    function undoPreview(id) {
+        const q = questions.find(x => x.id === id);
+        if (!q || !q._history || !q._history.undo.length) { alert('Undo उपलब्ध नहीं है'); return; }
+        const prev = q._history.undo.pop();
+        q._history.redo = q._history.redo || [];
+        q._history.redo.push(cloneForHistory(q));
+        const hist = q._history;
+        // restore prev
+        Object.keys(q).forEach(k=>delete q[k]);
+        Object.assign(q, prev);
+        q._history = hist;
+        saveToLocal();
+        renderPreviewContent();
+        renderAllTabs();
+    }
+    function redoPreview(id) {
+        const q = questions.find(x => x.id === id);
+        if (!q || !q._history || !q._history.redo.length) { alert('Redo उपलब्ध नहीं है'); return; }
+        const next = q._history.redo.pop();
+        q._history.undo = q._history.undo || [];
+        q._history.undo.push(cloneForHistory(q));
+        const hist = q._history;
+        Object.keys(q).forEach(k=>delete q[k]);
+        Object.assign(q, next);
+        q._history = hist;
+        saveToLocal();
+        renderPreviewContent();
+        renderAllTabs();
+    }
+
+    // generate export content (HTML preview)
+    function generateHTMLContent() {
+        let blocks = '';
+        questions.forEach((q,i) => {
+            const qNum = i + 1;
+            let optionsHtml = '';
+            let answerText = '';
+            let explanationText = '';
+            let extraContent = '';
+
+            if (q.type === 'mcq') {
+                optionsHtml += `
+        <div>(A) ${escapeHtml(q.opts.A)}</div>
+        <div>(B) ${escapeHtml(q.opts.B)}</div>
+        <div>(C) ${escapeHtml(q.opts.C)}</div>
+        <div>(D) ${escapeHtml(q.opts.D)}</div>`;
+                answerText = `(${escapeHtml(q.ans)})`;
+                if (q.exp) explanationText = escapeHtml(q.exp).replace(/\n/g,'<br>');
+            }
+            else if (q.type === 'match') {
+                extraContent = `
+    <table style="width:100%;border-collapse:collapse;margin:15px 0;border:1px solid #ccc;">
+    <tr><th style="border:1px solid #ccc;padding:10px;background:#eff6ff;">${escapeHtml(q.leftTitle)}</th>
+        <th style="border:1px solid #ccc;padding:10px;background:#eff6ff;">${escapeHtml(q.rightTitle)}</th></tr>
+    <tr><td style="border:1px solid #ccc;padding:10px;"><ol type="1">${q.left.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ol></td>
+        <td style="border:1px solid #ccc;padding:10px;"><ol type="A">${q.right.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ol></td></tr>
+    </table>`;
+                const allOptions = ['A','B','C','D'].map((opt,j) => {
+                    const vals = q.options[j].split(',');
+                    const code = vals.map((c,k) => `${k+1}-${c}`).join('  ');
+                    return {opt, code};
+                });
+                optionsHtml += allOptions.map(o => `        <div>(${o.opt}) ${escapeHtml(o.code)}</div>`).join('\n');
+                answerText = `(${escapeHtml(q.correct)})`;
+                if (q.exp) explanationText = escapeHtml(q.exp).replace(/\n/g,'<br>');
+            }
+            else if (q.type === 'ar') {
+                extraContent = `
+    <p><strong>कथन (Assertion):</strong> ${escapeHtml(q.a)}</p>
+    <p><strong>कारण (Reason):</strong> ${escapeHtml(q.r)}</p>`;
+                optionsHtml += `
+        <div>(A) कथन और कारण दोनों सही हैं और कारण कथन की सही व्याख्या करता है</div>
+        <div>(B) कथन और कारण दोनों सही हैं लेकिन कारण कथन की सही व्याख्या नहीं करता</div>
+        <div>(C) कथन सही है लेकिन कारण गलत है</div>
+        <div>(D) कथन गलत है लेकिन कारण सही है</div>`;
+                answerText = `(${escapeHtml(q.ans)})`;
+                if (q.exp) explanationText = escapeHtml(q.exp).replace(/\n/g,'<br>');
+            }
+            else if (q.type === 'tf') {
+                extraContent = `
+    <ol style="margin:15px 0;">${q.stmts.map(s => `<li>${escapeHtml(s)}</li>`).join('')}</ol>`;
+                optionsHtml += `        <div>विकल्प: ${escapeHtml(q.correct)}</div>`;
+                answerText = `(${escapeHtml(q.correct)})`;
+                if (q.exp) explanationText = escapeHtml(q.exp).replace(/\n/g,'<br>');
+            }
+            else if (q.type === 'not') {
+                const letters = 'ABCD';
+                q.opts.forEach((opt,idx) => {
+                    optionsHtml += `        <div>(${letters[idx]}) ${escapeHtml(opt)}</div>\n`;
+                });
+                const correctLabel = letters[q.correct] || '';
+                answerText = `(${escapeHtml(correctLabel)})`;
+                if (q.exp) explanationText = escapeHtml(q.exp).replace(/\n/g,'<br>');
+            }
+
+            const questionText = `Question ${qNum}: ${escapeHtml(q.question || defaults[q.type])}`;
+
+            const finalExplanationHtml = explanationText 
+                ? `<b>Explanation:</b> ${explanationText}`
+                : '';
+
+            blocks += `
+<div class="mcq-box" style="border:1px solid #ddd;padding:16px;margin:12px 0;border-radius:6px;">
+    <div class="question" style="font-weight:600;margin-bottom:8px;">${questionText}</div>
+${extraContent}
+    <div class="options">
+${optionsHtml}
+    </div>
+    <div class="explanation" style="margin-top:10px;">
+        <div style="font-weight:600;cursor:pointer;">Answer: ${answerText}</div>
+        <div style="margin-top:8px;">${finalExplanationHtml}</div>
+    </div>
+    ${q.pm || q.nm ? `<div style="margin-top:8px;color:#555;font-size:13px;">PM:${escapeHtml(q.pm)} NM:${escapeHtml(q.nm)}</div>` : ''}
+    ${q.footer ? `<div style="margin-top:12px;color:#555;font-size:13px;">${escapeHtml(q.footer)}</div>` : ''}
+</div>
+
+`;
+        });
+        document.getElementById('export-content').innerHTML = blocks || '<p style="text-align:center;padding:60px;color:#000;">कोई प्रश्न नहीं जोड़ा गया</p>';
+        document.getElementById('code-output').textContent = blocks.trim();
+        document.getElementById('code-output').style.display = blocks ? 'block' : 'none';
+    }
+
+    // Clear form
+    function clearForm() {
+        document.getElementById('qtype').value = '';
+        // Reset inputs
+        ['mcq-q','mcq-a','mcq-b','mcq-c','mcq-d','ar-q','ar-a','ar-r','tf-ins','tf-s1','tf-s2','tf-s3','tf-s4','not-q','exp'].forEach(id=>{
+            const el = document.getElementById(id);
+            if(el) el.value = '';
+        });
+        document.querySelectorAll('#mcq,#match,#ar,#tf,#not').forEach(el => el.classList.add('hidden'));
+        document.getElementById('not-rows').innerHTML = '';
+        // keep module, pm, nm as-is (user wanted to keep module typed)
+    }
+    document.getElementById('clear').onclick = clearForm;
+
+    // Clear all questions
+    document.getElementById('clear-all').onclick = () => {
+        if(!confirm('सभी प्रश्न हटाने हैं?')) return;
+        questions = [];
+        qid = 0;
+        saveToLocal();
+        renderAllTabs();
+        alert('सभी प्रश्न हटाए गए।');
+    };
+
+    document.getElementById('copy-html').onclick = () => {
+        generateHTMLContent();
+        navigator.clipboard.writeText(document.getElementById('code-output').textContent);
+        alert('HTML ब्लॉक कॉपी हो गया!');
+    };
+
+    // Export JSON
+    document.getElementById('export-json').onclick = () => {
+        const arr = buildJSON();
+        const jsonText = JSON.stringify(arr, null, 2);
+        document.getElementById('code-output').textContent = jsonText;
+        document.getElementById('code-output').style.display = 'block';
+        navigator.clipboard.writeText(jsonText);
+        alert('JSON तैयार है और कॉपी कर दिया गया।');
+    };
+
+    // Download JSON file
+    document.getElementById('download-json').onclick = () => {
+        const arr = buildJSON();
+        const jsonText = JSON.stringify(arr, null, 2);
+        const blob = new Blob([jsonText], {type: "application/json"});
+        const url  = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'questions.json';
+        a.click();
+        URL.revokeObjectURL(url);
+    };
+
+    // Build JSON array in requested format
+    function buildJSON(){
+        const arr = questions.map(q => {
+            const base = {
+                module: q.module || "",
+                question: q.type === 'match' ? (q.question || "") : (q.question || ""),
+                option: [],
+                answer: "",
+                solution: q.exp || "",
+                pm: q.pm || "",
+                nm: q.nm || "",
+                language: "hi"
+            };
+            if(q.type === 'mcq'){
+                base.option = [q.opts.A, q.opts.B, q.opts.C, q.opts.D];
+                base.answer = q.ans || "";
+            } else if(q.type === 'not'){
+                base.option = q.opts || [];
+                base.answer = (['A','B','C','D'][q.correct]) || "";
+            } else if(q.type === 'tf'){
+                base.option = q.stmts || [];
+                base.answer = q.correct || "";
+            } else if(q.type === 'ar'){
+                base.option = [q.a || "", q.r || ""];
+                base.answer = q.ans || "";
+            } else if(q.type === 'match'){
+                // for match, flatten left+right into options array (left then right)
+                base.option = (q.left || []).concat(q.right || []);
+                base.answer = q.correct || "";
+            }
+            return base;
+        });
+        return arr;
+    }
+
+    // Autosave in localStorage
+    function saveToLocal(){
+        try {
+            localStorage.setItem('final_quiz_maker_2025_v3', JSON.stringify(questions));
+        } catch(e) { console.warn('save error', e); }
+    }
+    setInterval(() => saveToLocal(), 4000);
+
+    window.onload = () => {
+        const saved = localStorage.getItem('final_quiz_maker_2025_v3');
+        if (saved) {
+            try {
+                questions = JSON.parse(saved) || [];
+                // ensure history stacks exist
+                questions.forEach(q => { if(!q._history) q._history = {undo:[],redo:[]}; });
+                qid = questions.length ? Math.max(...questions.map(x=>x.id)) : 0;
+                renderAllTabs();
+            } catch(e){
+                console.warn('parse saved', e);
+                renderAllTabs();
+            }
+        } else {
+            renderAllTabs();
+        }
+    };
+
+    // Utility functions
+    function escapeHtml(s){ if(s==null) return ''; return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+    function escapeAttr(s){ if(s==null) return ''; return String(s).replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+    function escapeTextarea(s){ if(s==null) return ''; return String(s).replace(/<\/textarea>/g,'&lt;/textarea&gt;'); }
+
+</script>
+</body>
+</html>
